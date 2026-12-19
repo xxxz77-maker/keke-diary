@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes">
+  <meta name="theme-color" content="#ffd9e6">
+  <meta name="description" content="壳壳日记 - 把每一餐贴成手账，让数据有温度，让陪伴有分寸。">
+  <title>壳壳日记</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="壳壳日记">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pink-theme.css">
+</head>
+<body>
+  <div class="desktop-backdrop" aria-hidden="true">
+    <span class="desktop-blob blob-a"></span>
+    <span class="desktop-blob blob-b"></span>
+    <span class="desktop-spark s1">✦</span>
+    <span class="desktop-spark s2">✿</span>
+    <span class="desktop-spark s3">✦</span>
+  </div>
+
+  <div id="app" class="app-shell">
+    <div class="paper-grain" aria-hidden="true"></div>
+    <main id="page-root" class="page-root" aria-live="polite"></main>
+
+    <nav id="tabbar" class="tabbar" aria-label="主导航"></nav>
+
+    <button id="egg-float" class="egg-float" type="button" aria-label="打开蛋蛋页，悬浮小狗蛋壳球，可上下拖动">
+      <span class="egg-float__halo" aria-hidden="true"></span>
+      <span class="egg-float__shell" aria-hidden="true">
+        <img class="egg-float__pet" src="assets/pet.png" alt="" draggable="false">
+      </span>
+      <span class="egg-float__dot" aria-hidden="true"></span>
+    </button>
+
+    <div id="modal-root" class="modal-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="assertive" aria-atomic="true"></div>
+    <div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+  </div>
+
+  <noscript>壳壳日记需要启用 JavaScript 才能使用。</noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/domain.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/sync-core.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/meal.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/trends.js"></script>
+  <script src="js/recipes.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/egg.js"></script>
+  <script src="js/wardrobe.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>壳壳日记 · SHELL DIARY — 把每一餐贴成手账的健康陪伴</title>
+  <meta name="description" content="壳壳日记是一款移动端优先、本地优先的健康手账：拍照记饮食、日历贴纸、AI 复盘、趋势周报、衣橱穿搭、食谱与一周计划，还有一只会记住你的蛋壳小狗壳壳。">
+  <meta name="theme-color" content="#ffe1ea">
+  <link rel="icon" href="daily/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="daily/assets/icon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    @font-face {
+      font-family: "ShellRound";
+      src: url("daily/assets/fonts/SIMYOU.TTF");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ShellDisplay";
+      src: url("daily/assets/fonts/STHUPO.TTF");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    :root {
+      --pink: #ff8fb3;
+      --pink-deep: #f06793;
+      --pink-soft: #ffe1ea;
+      --pink-wash: #fff4f8;
+      --paper: #fffaf7;
+      --card: #ffffff;
+      --ink: #5b3d4a;
+      --ink-soft: #8a6573;
+      --muted: #b08b99;
+      --line: #f4dbe3;
+      --mint: #e8f5ee;
+      --mint-deep: #5f9b7f;
+      --amber: #fff3d7;
+      --amber-deep: #c2903e;
+      --blue: #eaf2ff;
+      --blue-deep: #6d8fc4;
+      --peach: #ffe7db;
+      --round: "ShellRound", "YouYuan", "幼圆", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+      --display: "ShellDisplay", "YouYuan", "幼圆", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --num: "Comic Sans MS", "ShellRound", "YouYuan", "PingFang SC", sans-serif;
+      --shadow: 0 16px 40px rgba(240, 103, 147, .12);
+      --shadow-sm: 0 8px 20px rgba(240, 103, 147, .10);
+      --radius: 26px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--round);
+      color: var(--ink);
+      background: var(--pink-wash);
+      line-height: 1.75;
+      font-size: 15px;
+      letter-spacing: .03em;
+      -webkit-text-stroke: .22px currentColor;
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .bg-decor { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(160deg, #fff7fa 0%, #fff0f5 45%, #fff4ee 100%); }
+    .bg-decor::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, .55) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .55) 1px, transparent 1px); background-size: 34px 34px; opacity: .7; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(2px); }
+    .blob-1 { width: 520px; height: 520px; background: radial-gradient(circle at 35% 35%, #ffd7e4, rgba(255, 215, 228, 0)); top: -140px; right: -80px; }
+    .blob-2 { width: 460px; height: 460px; background: radial-gradient(circle at 40% 40%, #ffe4cf, rgba(255, 228, 207, 0)); top: 42vh; left: -180px; }
+    .blob-3 { width: 380px; height: 380px; background: radial-gradient(circle at 50% 50%, #e2f3e9, rgba(226, 243, 233, 0)); bottom: -120px; right: 10vw; }
+    .spark { position: absolute; color: #f6a9c1; font-size: 20px; opacity: .75; animation: twinkle 4s ease-in-out infinite; }
+    .spark:nth-child(2n) { animation-delay: 1.4s; }
+    .spark-1 { top: 20vh; right: 12vw; }
+    .spark-2 { top: 66vh; left: 8vw; font-size: 14px; }
+    .spark-3 { top: 128vh; right: 6vw; font-size: 16px; }
+    @keyframes twinkle { 0%, 100% { opacity: .35; transform: scale(.9) rotate(0); } 50% { opacity: .95; transform: scale(1.1) rotate(12deg); } }
+
+    .wrap { width: min(1160px, 100% - 48px); margin: 0 auto; }
+
+    /* ---------- nav ---------- */
+    .nav { position: sticky; top: 0; z-index: 50; background: rgba(255, 247, 250, .82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(244, 219, 227, .7); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 72px; }
+    .brand { display: flex; align-items: center; gap: 11px; flex: none; }
+    .brand img { width: 42px; height: 42px; border-radius: 14px; box-shadow: 0 6px 14px rgba(240, 103, 147, .18); }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-name { font-family: var(--display); font-size: 21px; letter-spacing: .05em; -webkit-text-stroke: .7px currentColor; }
+    .brand-sub { font-family: var(--num); font-size: 8.5px; letter-spacing: .3em; color: var(--muted); margin-top: 3px; }
+    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; color: var(--ink-soft); }
+    .nav-links a { position: relative; padding: 4px 0; }
+    .nav-links a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px; border-radius: 2px; background: var(--pink); transition: right .25s ease; }
+    .nav-links a:hover::after { right: 0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; border-radius: 999px; font-size: 14px; padding: 11px 21px; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; white-space: nowrap; }
+    .btn:active { transform: translateY(1px) scale(.99); }
+    .btn-primary { background: linear-gradient(135deg, #ff9dbb, #ff7ea5); color: #fff; box-shadow: 0 10px 22px rgba(240, 103, 147, .32); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(240, 103, 147, .4); }
+    .btn-line { background: #fff; color: var(--ink); border: 1.5px solid var(--line); box-shadow: 0 6px 16px rgba(240, 103, 147, .08); }
+    .btn-line:hover { transform: translateY(-2px); border-color: #f3b6c9; }
+    .btn-sm { padding: 9px 17px; font-size: 13px; }
+    .btn-nav { padding: 10px 18px; font-size: 13px; }
+    .btn .arr { font-family: var(--num); font-size: 15px; }
+
+    /* ---------- hero ---------- */
+    .hero { position: relative; padding: 66px 0 42px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 40px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-family: var(--num); font-size: 10.5px; letter-spacing: .22em; color: var(--pink-deep); background: #fff; border: 1px solid #f8cbd9; border-radius: 999px; padding: 7px 14px; box-shadow: 0 5px 14px rgba(240, 103, 147, .08); }
+    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px rgba(255, 143, 179, .22); }
+    h1 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.3; letter-spacing: .02em; margin: 22px 0 18px; -webkit-text-stroke: .9px currentColor; }
+    h1 .hl { position: relative; color: var(--pink-deep); white-space: nowrap; }
+    h1 .hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 12px; border-radius: 8px; background: rgba(255, 143, 179, .22); z-index: -1; transform: rotate(-1.2deg); }
+    .hero-lead { font-size: 16px; color: var(--ink-soft); max-width: 540px; margin: 0 0 26px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
+    .hero-actions .btn { padding: 14px 26px; font-size: 15px; }
+    .hero-note { font-size: 12.5px; color: var(--muted); }
+    .hero-note b { color: var(--pink-deep); font-weight: 400; }
+    .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
+    .chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font-size: 12px; background: #fff; border: 1px solid #f7d7e1; color: var(--ink-soft); box-shadow: 0 4px 10px rgba(240, 103, 147, .05); }
+    .chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .chip .c-pink { background: #ff9dbb; }
+    .chip .c-mint { background: #98cbb3; }
+    .chip .c-amber { background: #eac47e; }
+    .chip .c-blue { background: #a9c1e8; }
+
+    .hero-visual { position: relative; min-height: 520px; display: flex; align-items: center; justify-content: center; }
+    .phone { position: relative; width: min(296px, 74vw); border-radius: 42px; padding: 9px; background: #fff; box-shadow: 0 30px 60px rgba(240, 103, 147, .2), 0 0 0 1px #f8dee6 inset; }
+    .phone::before { content: ""; position: absolute; top: 15px; left: 50%; transform: translateX(-50%); width: 76px; height: 18px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px #f6dce4; z-index: 2; }
+    .phone img { border-radius: 34px; width: 100%; height: auto; }
+    .float-card { position: absolute; z-index: 5; background: rgba(255, 255, 255, .95); border: 1px solid #f8d8e2; border-radius: 18px; padding: 10px 14px; box-shadow: var(--shadow-sm); font-size: 12px; line-height: 1.45; color: var(--ink-soft); backdrop-filter: blur(8px); }
+    .float-card b { display: block; font-family: var(--display); font-weight: 400; font-size: 16px; letter-spacing: .02em; color: var(--ink); -webkit-text-stroke: .6px currentColor; }
+    .float-card small { font-family: var(--num); color: var(--pink-deep); font-size: 10px; letter-spacing: .05em; }
+    .float-a { top: 54px; left: -46px; animation: floaty 5.5s ease-in-out infinite; }
+    .float-b { bottom: 92px; right: -58px; animation: floaty 6.5s ease-in-out infinite reverse; }
+    .float-c { top: 40%; right: -22px; background: var(--mint); border-color: #cfe8db; animation: floaty 7s ease-in-out .8s infinite; }
+    .pet-float { position: absolute; left: 2px; bottom: 6px; display: flex; align-items: flex-end; gap: 6px; animation: floaty 6s ease-in-out infinite; }
+    .pet-float img { width: 112px; height: auto; filter: drop-shadow(0 12px 16px rgba(240, 103, 147, .24)); transform-origin: 50% 100%; animation: pet-sway 4.5s ease-in-out infinite; }
+    .pet-bubble { position: relative; background: #fff; border: 1px solid #f6d2de; border-radius: 16px 16px 16px 4px; padding: 8px 12px; font-size: 11.5px; color: var(--ink-soft); box-shadow: var(--shadow-sm); margin-bottom: 48px; white-space: nowrap; }
+    .pet-bubble::after { content: ""; position: absolute; left: -7px; bottom: 10px; width: 12px; height: 12px; background: #fff; border-left: 1px solid #f6d2de; border-bottom: 1px solid #f6d2de; transform: rotate(45deg); border-radius: 0 0 0 3px; }
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-11px); } }
+    @keyframes pet-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3deg) translateY(-4px); } }
+
+    /* ---------- metric strip ---------- */
+    .metrics { position: relative; margin: -6px auto 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .metric { background: rgba(255, 255, 255, .86); border: 1px solid #f8dbe4; border-radius: 22px; padding: 20px 20px 17px; text-align: center; box-shadow: 0 10px 24px rgba(240, 103, 147, .07); }
+    .metric b { display: block; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--pink-deep); -webkit-text-stroke: .8px currentColor; letter-spacing: .02em; }
+    .metric span { font-size: 12px; color: var(--ink-soft); }
+    .metric small { display: block; font-size: 10px; color: var(--muted); margin-top: 3px; font-family: var(--num); letter-spacing: .04em; }
+
+    /* ---------- section base ---------- */
+    .section { padding: 82px 0 0; }
+    .section-head { text-align: center; max-width: 700px; margin: 0 auto 40px; }
+    .section-kicker { display: inline-block; font-family: var(--num); font-size: 10px; letter-spacing: .22em; color: var(--pink-deep); background: var(--pink-soft); border-radius: 999px; padding: 5px 13px; margin-bottom: 12px; }
+    h2 { font-family: var(--display); font-weight: 400; font-size: clamp(27px, 3.4vw, 38px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 12px; -webkit-text-stroke: .8px currentColor; }
+    .section-head p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+    .section-head p em { font-style: normal; color: var(--pink-deep); }
+
+    /* ---------- value cards ---------- */
+    .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .value-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px 21px; position: relative; box-shadow: var(--shadow-sm); transition: transform .2s ease, box-shadow .2s ease; overflow: hidden; }
+    .value-card::after { content: ""; position: absolute; right: -34px; top: -34px; width: 120px; height: 120px; border-radius: 50%; background: var(--tint, var(--pink-soft)); opacity: .7; }
+    .value-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(240, 103, 147, .14); }
+    .value-ico { width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; font-size: 22px; background: var(--tint, var(--pink-soft)); margin-bottom: 14px; position: relative; z-index: 1; }
+    .value-card h3 { font-family: var(--display); font-weight: 400; font-size: 19px; letter-spacing: .03em; margin: 0 0 7px; -webkit-text-stroke: .55px currentColor; position: relative; z-index: 1; }
+    .value-card p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.85; position: relative; z-index: 1; }
+    .value-1 { --tint: #ffe1ea; }
+    .value-2 { --tint: #e8f5ee; }
+    .value-3 { --tint: #fff3d7; }
+    .value-4 { --tint: #eaf2ff; }
+    .value-5 { --tint: #ffe7db; }
+    .value-6 { --tint: #f1e7ff; }
+
+    /* ---------- features ---------- */
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm); transition: transform .2s ease, border-color .2s ease; }
+    .feature:hover { transform: translateY(-4px); border-color: #f2b3c7; }
+    .feature-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .feature-tag { font-family: var(--num); font-size: 9.5px; letter-spacing: .08em; color: var(--muted); }
+    .feature-emoji { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; font-size: 23px; background: var(--tint, var(--pink-soft)); }
+    .feature h3 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0; letter-spacing: .03em; -webkit-text-stroke: .55px currentColor; }
+    .feature p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.85; }
+    .feature ul { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+    .feature li { font-size: 11px; color: var(--ink-soft); background: var(--pink-wash); border: 1px solid #f7dde6; padding: 3px 9px; border-radius: 999px; }
+    .feature.cal { --tint: #ffe1ea; }
+    .feature.trend { --tint: #e8f5ee; }
+    .feature.wardrobe { --tint: #eaf2ff; }
+    .feature.recipe { --tint: #fff3d7; }
+    .feature.plan { --tint: #ffe7db; }
+    .feature.egg { --tint: #f1e7ff; }
+
+    /* ---------- cloud split ---------- */
+    .cloud { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 36px; align-items: center; background: linear-gradient(135deg, #fff, #fff7fa); border: 1px solid var(--line); border-radius: 34px; padding: 34px; box-shadow: var(--shadow); }
+    .cloud-shots { display: flex; justify-content: center; gap: 0; position: relative; min-height: 380px; }
+    .cloud-shots .shot { width: 205px; border-radius: 26px; border: 1px solid #f8d9e3; box-shadow: 0 18px 36px rgba(240, 103, 147, .16); background: #fff; overflow: hidden; }
+    .cloud-shots .shot img { width: 100%; height: auto; }
+    .cloud-shots .shot-a { transform: rotate(-3deg) translateY(10px); z-index: 1; }
+    .cloud-shots .shot-b { transform: rotate(2.4deg) translate(-34px, 56px); z-index: 2; }
+    .cloud h2 { text-align: left; font-size: clamp(24px, 2.8vw, 32px); margin-bottom: 10px; }
+    .cloud-lead { color: var(--ink-soft); margin: 0 0 18px; font-size: 13.5px; }
+    .cloud-list { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px 18px; }
+    .cloud-list li { font-size: 12.5px; color: var(--ink-soft); display: flex; gap: 8px; align-items: flex-start; line-height: 1.6; }
+    .cloud-list li::before { content: "✓"; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--mint); color: var(--mint-deep); display: grid; place-items: center; font-size: 10px; margin-top: 2px; }
+    .cloud-note { background: #fff; border: 1px dashed #f3c3d3; border-radius: 16px; padding: 12px 14px; font-size: 12px; color: var(--ink-soft); }
+    .cloud-note b { color: var(--pink-deep); font-weight: 400; }
+
+    /* ---------- gallery ---------- */
+    .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .shot-card { text-align: center; }
+    .shot-frame { position: relative; background: #fff; border: 1px solid #f8d8e2; border-radius: 26px; padding: 7px; box-shadow: var(--shadow-sm); transition: transform .22s ease, box-shadow .22s ease; }
+    .shot-frame::after { content: ""; position: absolute; top: -8px; left: 50%; transform: translateX(-50%) rotate(-3deg); width: 58px; height: 16px; border-radius: 3px; background: rgba(255, 223, 176, .8); box-shadow: 0 2px 5px rgba(200, 140, 60, .12); }
+    .shot-frame img { width: 100%; height: auto; border-radius: 19px; }
+    .shot-card:hover .shot-frame { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 18px 38px rgba(240, 103, 147, .17); }
+    .shot-cap { margin-top: 11px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
+    .shot-cap b { display: block; font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .03em; color: var(--ink); -webkit-text-stroke: .45px currentColor; margin-bottom: 2px; }
+    .shot-cap small { font-family: var(--num); font-size: 9.5px; letter-spacing: .08em; color: var(--muted); }
+    .gallery-note { text-align: center; margin: 20px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* ---------- steps ---------- */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px; box-shadow: var(--shadow-sm); }
+    .step-num { font-family: var(--num); font-size: 11px; letter-spacing: .14em; color: var(--pink-deep); }
+    .step h3 { font-family: var(--display); font-weight: 400; font-size: 20px; letter-spacing: .03em; margin: 5px 0 8px; -webkit-text-stroke: .55px currentColor; }
+    .step p { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); line-height: 1.85; }
+    .step .btn { width: 100%; }
+    .code-block { margin-top: 18px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px 20px; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.9; color: var(--ink-soft); letter-spacing: 0; overflow-x: auto; box-shadow: var(--shadow-sm); -webkit-text-stroke: 0; }
+    .code-block .c { color: var(--muted); }
+    .code-block .k { color: var(--pink-deep); }
+    .steps-extra { margin-top: 18px; background: var(--amber); border: 1px dashed #eccb8f; border-radius: 18px; padding: 13px 18px; font-size: 12.5px; color: #7e6339; line-height: 1.8; }
+    .steps-extra b { color: #9a6e24; font-weight: 400; }
+
+    /* ---------- team / process ---------- */
+    .process { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 18px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow-sm); }
+    .panel h3 { font-family: var(--display); font-weight: 400; font-size: 21px; letter-spacing: .03em; margin: 0 0 14px; -webkit-text-stroke: .55px currentColor; }
+    .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .role { display: flex; gap: 11px; align-items: flex-start; padding: 12px 13px; border-radius: 17px; background: var(--pink-wash); border: 1px solid #f8e0e8; }
+    .role .ico { flex: none; width: 32px; height: 32px; border-radius: 11px; background: #fff; display: grid; place-items: center; font-size: 16px; box-shadow: 0 4px 10px rgba(240, 103, 147, .08); }
+    .role b { display: block; font-weight: 400; font-family: var(--display); font-size: 15px; letter-spacing: .02em; -webkit-text-stroke: .4px currentColor; }
+    .role span { font-size: 11px; color: var(--ink-soft); line-height: 1.6; display: block; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--mint); border: 1px solid #d3e9de; border-radius: 17px; padding: 13px 14px; }
+    .stat b { display: block; font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.1; color: #477d64; -webkit-text-stroke: .6px currentColor; }
+    .stat span { font-size: 10.5px; color: #6f9883; }
+    .panel p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.85; margin: 0 0 10px; }
+    .panel p:last-child { margin-bottom: 0; }
+    .ai-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .ai-list li { font-size: 12.5px; color: var(--ink-soft); line-height: 1.75; padding-left: 17px; position: relative; }
+    .ai-list li::before { content: "✦"; position: absolute; left: 0; top: 0; color: var(--pink); font-size: 11px; }
+    .ai-list b { font-weight: 400; color: var(--ink); }
+    .doc-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
+
+    /* ---------- cta ---------- */
+    .cta-final { margin-top: 84px; }
+    .cta-box { position: relative; overflow: hidden; text-align: center; background: linear-gradient(135deg, #ffdfe9 0%, #fff0e6 55%, #fff7fb 100%); border: 1px solid #f8cbd9; border-radius: 34px; padding: 52px 28px 48px; box-shadow: var(--shadow); }
+    .cta-box::before, .cta-box::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .55); }
+    .cta-box::before { width: 200px; height: 200px; left: -60px; top: -80px; }
+    .cta-box::after { width: 260px; height: 260px; right: -90px; bottom: -120px; }
+    .cta-box h2 { margin-bottom: 10px; position: relative; z-index: 1; }
+    .cta-box p { margin: 0 0 24px; color: var(--ink-soft); font-size: 14px; position: relative; z-index: 1; }
+    .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; position: relative; z-index: 1; }
+    .cta-pet { width: 118px; margin: 0 auto 6px; animation: floaty 6s ease-in-out infinite; }
+
+    /* ---------- footer ---------- */
+    footer { margin-top: 70px; border-top: 1px solid var(--line); background: rgba(255, 255, 255, .7); }
+    .foot-inner { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 30px 0 22px; }
+    .foot-brand { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-soft); }
+    .foot-brand img { width: 34px; height: 34px; border-radius: 11px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: 12.5px; color: var(--ink-soft); }
+    .foot-links a:hover { color: var(--pink-deep); }
+    .foot-bottom { border-top: 1px dashed #f3d7e1; padding: 13px 0 24px; font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+    /* ---------- reveal ---------- */
+    .js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
+    .js [data-reveal].in { opacity: 1; transform: none; }
+
+    @media (max-width: 1000px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+      .hero-visual { min-height: 480px; order: 0; }
+      .hero-copy { order: 0; }
+      .value-grid, .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery { grid-template-columns: repeat(3, 1fr); }
+      .cloud { grid-template-columns: 1fr; gap: 28px; padding: 26px; }
+      .cloud-shots { min-height: 0; padding-bottom: 20px; }
+      .process { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .nav-links { gap: 18px; font-size: 13px; }
+    }
+    @media (max-width: 760px) {
+      .wrap { width: min(1160px, 100% - 32px); }
+      .nav-links { display: none; }
+      .nav-inner { min-height: 62px; }
+      .brand img { width: 36px; height: 36px; }
+      .brand-name { font-size: 18px; }
+      .hero { padding: 34px 0 26px; }
+      .hero-visual { min-height: 430px; }
+      .phone { width: min(250px, 68vw); }
+      .float-card { padding: 8px 11px; font-size: 11px; }
+      .float-a { left: -2px; top: 16px; }
+      .float-b { right: -2px; bottom: 56px; }
+      .float-c { display: none; }
+      .pet-float { left: -8px; bottom: -4px; }
+      .pet-float img { width: 88px; }
+      .pet-bubble { font-size: 10.5px; margin-bottom: 30px; padding: 6px 10px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .section { padding-top: 58px; }
+      .section-head { margin-bottom: 28px; }
+      .value-grid, .feature-grid { grid-template-columns: 1fr; }
+      .gallery { display: flex; gap: 14px; overflow-x: auto; padding: 12px 2px 18px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #f3b6c9 transparent; }
+      .gallery .shot-card { flex: 0 0 208px; scroll-snap-align: center; }
+      .cloud-shots .shot { width: 155px; }
+      .cloud-shots .shot-b { transform: rotate(2.4deg) translate(-20px, 34px); }
+      .cloud-list { grid-template-columns: 1fr; }
+      .roles { grid-template-columns: 1fr; }
+      .cta-box { padding: 38px 18px 34px; border-radius: 26px; }
+    }
+    @media (max-width: 420px) {
+      .gallery .shot-card { flex-basis: 192px; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .gallery-note { text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js [data-reveal] { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <span class="spark spark-1">✦</span>
+    <span class="spark spark-2">✧</span>
+    <span class="spark spark-3">✦</span>
+  </div>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="壳壳日记 首页">
+        <img src="daily/assets/icon.svg" alt="" width="42" height="42">
+        <span class="brand-text">
+          <span class="brand-name">壳壳日记</span>
+          <span class="brand-sub">SHELL DIARY</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#value">产品价值</a>
+        <a href="#features">主要功能</a>
+        <a href="#gallery">真实效果</a>
+        <a href="#start">使用入口</a>
+        <a href="#team">团队与测试</a>
+      </nav>
+      <a class="btn btn-primary btn-nav" href="daily/index.html">立即体验 <span class="arr">↗</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy" data-reveal>
+          <span class="eyebrow"><span class="dot"></span>ONE DAY, ONE SHELL · 粉色手账风健康陪伴</span>
+          <h1>把每一餐贴成手账，<br>让数据有温度，<br>让<span class="hl">陪伴</span>有分寸。</h1>
+          <p class="hero-lead">壳壳日记是一款移动端优先、本地优先的健康手账：拍张食物照片就能变成日历贴纸；吃进去的、动起来的、喝下的、穿上的，都有一处安放。还有一只住在蛋壳里的小狗「壳壳」，会记住你，陪你每天慢慢复盘。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="daily/index.html">打开壳壳日记 <span class="arr">→</span></a>
+            <a class="btn btn-line" href="#gallery">看真实运行截图</a>
+          </div>
+          <p class="hero-note">无需安装 · 打开即用 · <b>本地优先</b> · 支持<b>手机号验证码登录与多端云同步</b></p>
+          <div class="chips">
+            <span class="chip"><i class="c-pink"></i>拍照记饮食</span>
+            <span class="chip"><i class="c-amber"></i>日历贴纸</span>
+            <span class="chip"><i class="c-mint"></i>一周计划</span>
+            <span class="chip"><i class="c-blue"></i>衣橱穿搭</span>
+            <span class="chip"><i class="c-pink"></i>蛋壳小狗</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="float-card float-a"><b>还剩 643 kcal</b><small>今日摄入 783 / 目标 1426</small></div>
+          <div class="float-card float-c"><b>已贴 2 枚</b><small>今天的餐食贴纸</small></div>
+          <div class="phone">
+            <img src="docs/screenshots/tab-calendar.webp" width="760" height="1345" alt="壳壳日记日历页：今日剩余热量、营养目标与餐食贴纸日历">
+          </div>
+          <div class="float-card float-b"><b>蛋白质 58.3 / 89 g</b><small>碳水 89.8 / 160 g</small></div>
+          <div class="pet-float">
+            <div class="pet-bubble">今天想吃什么呀？</div>
+            <img src="daily/assets/pet.png" alt="" width="236" height="290">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- metrics -->
+    <div class="wrap">
+      <div class="metrics" data-reveal>
+        <div class="metric"><b>6</b><span>个一级 Tab</span><small>CALENDAR · TRENDS · WARDROBE · RECIPES · PLAN · EGG</small></div>
+        <div class="metric"><b>12</b><span>道家常食谱</span><small>按热量缺口与口味推荐</small></div>
+        <div class="metric"><b>150+</b><span>项自动化检查</span><small>前端 + 后端测试</small></div>
+        <div class="metric"><b>1</b><span>只蛋壳小狗</span><small>会记住你的壳壳</small></div>
+      </div>
+    </div>
+
+    <!-- value -->
+    <section class="section" id="value">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">WHY SHELL DIARY</span>
+          <h2>为什么是「壳壳日记」</h2>
+          <p>不是又一个让人焦虑的减肥打卡表，而是一本<em>能坚持下去的健康生活手账</em>。</p>
+        </div>
+        <div class="value-grid">
+          <article class="value-card value-1" data-reveal>
+            <div class="value-ico">📷</div>
+            <h3>拍一张，就记好了</h3>
+            <p>拍照或选图后，以「候选食物 + 区间估算」呈现识别结果，确认后才入账；照片会变成当天日历上的贴纸，记录从此不再是一长串表单。</p>
+          </article>
+          <article class="value-card value-2" data-reveal>
+            <div class="value-ico">📈</div>
+            <h3>数据看得懂，也不逼你</h3>
+            <p>每日剩余热量、三大营养素占比、体重与摄入曲线、周报与月报；轻松模式下把热量和体重数值全部藏起来，只看趋势与感受。</p>
+          </article>
+          <article class="value-card value-3" data-reveal>
+            <div class="value-ico">🗓</div>
+            <h3>计划是可执行的，不是口号</h3>
+            <p>根据身体数据、口味、忌口、作息与运动强度，生成 7 天餐单与运动安排；有三餐底线保护、禁忌过滤，也能在记录变化后自适应调整。</p>
+          </article>
+          <article class="value-card value-4" data-reveal>
+            <div class="value-ico">👗</div>
+            <h3>吃穿住行都在一处</h3>
+            <p>衣橱里录入每件衣服，按天气与场合生成每日搭配；体型打卡支持同视角对比，照片默认只留在本机，隐私自己说了算。</p>
+          </article>
+          <article class="value-card value-5" data-reveal>
+            <div class="value-ico">🥚</div>
+            <h3>有一只小狗在认真听</h3>
+            <p>蛋壳小狗「壳壳」会记住你的名字、陪你复盘的每一句话；点它会跳一跳、转圈、从蛋壳里探出身来，在房间里攒小鱼干。</p>
+          </article>
+          <article class="value-card value-6" data-reveal>
+            <div class="value-ico">☁️</div>
+            <h3>数据属于你，也跟得上你</h3>
+            <p>不登录也能完整使用；登录后按账号云端同步，换手机用同一手机号验证码登录即可找回；多端合并采用实体级 LWW + 删除墓碑，绝不串号。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- features -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">SIX TABS, ONE LIFE</span>
+          <h2>六个 Tab，一本生活手账</h2>
+          <p>从早上第一杯水到睡前复盘，每一页都有自己的任务。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature cal" data-reveal>
+            <div class="feature-top"><span class="feature-emoji">🗓</span><span class="feature-tag">01 / CALENDAR</span></div>
+            <h3>日历 · 手账舞台</h3>
+            <p>月历与今日概览：拍照记一餐、贴纸可拖动旋转、待确认预记、删除撤销；未来日期只做预记。</p>
+            <ul><li>拍照/选图</li><li>贴纸编辑</li><li>营养目标</li></ul>
+          </article>
+          <article class="feature trend" data-reveal>
+            <div class="feature-top"><span class="feature-emoji">📈</span><span class="feature-tag">02 / TRENDS</span></div>
+            <h3>趋势 · 看见变化</h3>
+            <p>体重趋势与摄入/目标快照，周报与月报自动总结；未记录的日子如实留白，不补假数据。</p>
+            <ul><li>7 天/30 天</li><li>周报月报</li><li>轻松模式</li></ul>
+          </article>
+          <article class="feature wardrobe" data-reveal>
+            <div class="feature-top"><span class="feature-emoji">👗</span><span class="feature-tag">03 / WARDROBE</span></div>
+            <h3>衣橱 · 今天穿什么</h3>
+            <p>录入衣服的颜色、厚薄、场合与照片；根据天气推荐三套搭配并收藏，体型打卡同视角对比。</p>
+            <ul><li>每日搭配</li><li>衣橱录入</li><li>体型打卡</li></ul>
+          </article>
+          <article class="feature recipe" data-reveal>
+            <div class="feature-top"><span class="feature-emoji">🍳</span><span class="feature-tag">04 / RECIPES</span></div>
+            <h3>食谱 · 下一餐灵感</h3>
+            <p>按今日剩余热量、蛋白质缺口与口味标签推荐「今天适合吃」；12 道食谱，一键加入今日并撤销。</p>
+            <ul><li>缺口匹配</li><li>一键加入</li><li>做法步骤</li></ul>
+          </article>
+          <article class="feature plan" data-reveal>
+            <div class="feature-top"><span class="feature-emoji">📋</span><span class="feature-tag">05 / PLAN</span></div>
+            <h3>计划 · 一周启动</h3>
+            <p>7 天餐单与运动安排，热量底线保护与禁忌过滤；根据执行情况自适应调整，可随时暂停/恢复/重新生成。</p>
+            <ul><li>一周计划</li><li>打卡</li><li>自适应</li></ul>
+          </article>
+          <article class="feature egg" data-reveal>
+            <div class="feature-top"><span class="feature-emoji">🥚</span><span class="feature-tag">06 / EGG</span></div>
+            <h3>蛋蛋 · 温柔陪伴</h3>
+            <p>蛋壳小狗「壳壳」的房间：点击跳一跳、转圈、跳出蛋壳；每天 21:00 生成三段式 AI 复盘，攒小鱼干解锁新房间。</p>
+            <ul><li>互动动作</li><li>每日 AI 复盘</li><li>小鱼干</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- cloud -->
+    <section class="section" id="cloud">
+      <div class="wrap">
+        <div class="cloud" data-reveal>
+          <div class="cloud-shots" aria-hidden="true">
+            <div class="shot shot-a"><img src="docs/screenshots/login-modal.webp" width="760" height="1345" alt="" loading="lazy"></div>
+            <div class="shot shot-b"><img src="docs/screenshots/account-sheet.webp" width="760" height="1345" alt="" loading="lazy"></div>
+          </div>
+          <div>
+            <span class="section-kicker">ACCOUNT &amp; CLOUD SYNC</span>
+            <h2>换一台手机，<br>记录也跟着你走</h2>
+            <p class="cloud-lead">手机号 + 验证码即可登录，第一次使用自动创建账号。同一手机号在另一台设备登录，选择「载入云端记录」就能找回全部手账；本机有更新记录时，也可以选择用本机覆盖云端。</p>
+            <ul class="cloud-list">
+              <li>手机号验证码登录 / 自动注册</li>
+              <li>Access + Refresh 双令牌与轮换</li>
+              <li>退出当前设备 / 退出所有设备</li>
+              <li>多端实体级 LWW + 删除墓碑合并</li>
+              <li>账号隔离：切换账号先备份旧数据</li>
+              <li>体型照片云同步默认关闭</li>
+            </ul>
+            <div class="cloud-note"><b>本地演示模式：</b>不登录时所有本地功能完整可用；开启 <code>keke-auth</code> 后，Mock 短信会自动把验证码填进登录框，方便课堂现场演示。</div>
+            <div class="hero-actions" style="margin-top:18px;margin-bottom:0">
+              <a class="btn btn-line btn-sm" href="daily/index.html">体验登录流程 <span class="arr">→</span></a>
+              <a class="btn btn-line btn-sm" href="keke-auth/README.md">后端说明</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- gallery -->
+    <section class="section" id="gallery">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">REAL SCREENSHOTS</span>
+          <h2>真实运行效果</h2>
+          <p>以下截图全部来自实际运行的壳壳日记（不是概念图）：<em>6 个 Tab、蛋蛋房间、登录弹层、账号与云同步</em>。</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot-card" data-reveal>
+            <div class="shot-frame"><img src="docs/screenshots/tab-calendar.webp" width="760" height="1345" alt="日历页真实运行截图" loading="lazy"></div>
+            <figcaption class="shot-cap"><b>日历 · 手账舞台</b><small>DAILY CALORIE &amp; STICKERS</small></figcaption>
+          </figure>
+          <figure class="shot-card" data-reveal>
+            <div class="shot-frame"><img src="docs/screenshots/tab-trends.webp" width="760" height="1345" alt="趋势页真实运行截图" loading="lazy"></div>
+            <figcaption class="shot-cap"><b>趋势 · 看见变化</b><small>WEIGHT &amp; INTAKE TRENDS</small></figcaption>
+          </figure>
+          <figure class="shot-card" data-reveal>
+            <div class="shot-frame"><img src="docs/screenshots/tab-egg.webp" width="760" height="1345" alt="蛋蛋页真实运行截图" loading="lazy"></div>
+            <figcaption class="shot-cap"><b>蛋蛋 · 温柔陪伴</b><small>EGG ROOM &amp; DAILY REVIEW</small></figcaption>
+          </figure>
+          <figure class="shot-card" data-reveal>
+            <div class="shot-frame"><img src="docs/screenshots/tab-recipes.webp" width="760" height="1345" alt="食谱页真实运行截图" loading="lazy"></div>
+            <figcaption class="shot-cap"><b>食谱 · 下一餐灵感</b><small>RECIPE MATCHING</small></figcaption>
+          </figure>
+          <figure class="shot-card" data-reveal>
+            <div class="shot-frame"><img src="docs/screenshots/tab-plan.webp" width="760" height="1345" alt="计划页真实运行截图" loading="lazy"></div>
+            <figcaption class="shot-cap"><b>计划 · 一周启动</b><small>WEEKLY PLAN &amp; CHECK-IN</small></figcaption>
+          </figure>
+          <figure class="shot-card" data-reveal>
+            <div class="shot-frame"><img src="docs/screenshots/tab-wardrobe.webp" width="760" height="1345" alt="衣橱页真实运行截图" loading="lazy"></div>
+            <figcaption class="shot-cap"><b>衣橱 · 今天穿什么</b><small>WARDROBE &amp; OUTFITS</small></figcaption>
+          </figure>
+          <figure class="shot-card" data-reveal>
+            <div class="shot-frame"><img src="docs/screenshots/tab-egg-hop.webp" width="760" height="1345" alt="蛋壳小狗互动真实运行截图" loading="lazy"></div>
+            <figcaption class="shot-cap"><b>壳壳互动 · 跳出蛋壳</b><small>INTERACTIVE MASCOT</small></figcaption>
+          </figure>
+          <figure class="shot-card" data-reveal>
+            <div class="shot-frame"><img src="docs/screenshots/login-modal.webp" width="760" height="1345" alt="手机号验证码登录弹层真实运行截图" loading="lazy"></div>
+            <figcaption class="shot-cap"><b>账号 · 验证码登录 / 注册</b><small>PHONE OTP LOGIN</small></figcaption>
+          </figure>
+        </div>
+        <p class="gallery-note">截图由无头 Edge 在真实运行页面中采集（1440×1100 视口，2x 像素比），PNG 原图与 WebP 版本见 `docs/screenshots/`。</p>
+      </div>
+    </section>
+
+    <!-- start -->
+    <section class="section" id="start">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">HOW TO START</span>
+          <h2>三步，开始记录今天</h2>
+          <p>可以直接打开网页体验，也可以在本地把账号后端一起启动，完整体验登录与多端同步。</p>
+        </div>
+        <div class="steps">
+          <article class="step" data-reveal>
+            <div class="step-num">STEP 01</div>
+            <h3>打开体验入口</h3>
+            <p>点击下方按钮进入壳壳日记。无需安装，演示数据已内置：日历、趋势、衣橱、食谱、计划、蛋蛋都能直接玩。</p>
+            <a class="btn btn-primary" href="daily/index.html">打开壳壳日记 <span class="arr">→</span></a>
+          </article>
+          <article class="step" data-reveal>
+            <div class="step-num">STEP 02</div>
+            <h3>随手记下今天</h3>
+            <p>点「记一餐」拍照或选图，确认后变成贴纸；去蛋蛋页戳一戳壳壳；在计划页生成一周餐单；所有数据自动保存在本机。</p>
+            <a class="btn btn-line" href="daily/index.html#egg">去戳一戳壳壳 <span class="arr">→</span></a>
+          </article>
+          <article class="step" data-reveal>
+            <div class="step-num">STEP 03</div>
+            <h3>登录，换设备也能找回</h3>
+            <p>本地启动账号后端后，点日历页右上角「登录」，填手机号获取验证码即可自动注册；在另一台设备用同一手机号登录，载入云端记录。</p>
+            <a class="btn btn-line" href="daily/index.html">打开登录入口 <span class="arr">→</span></a>
+          </article>
+        </div>
+        <div class="code-block" data-reveal>
+          <span class="c"># 完整体验（含账号与云同步）：两个终端分别运行</span><br>
+          <span class="k">cd</span> keke-auth &amp;&amp; pnpm install &amp;&amp; Copy-Item .env.example .env &amp;&amp; pnpm start:dev<br>
+          <span class="k">cd</span> daily &amp;&amp; python -m http.server 8080&nbsp;&nbsp;<span class="c"># 打开 http://localhost:8080</span>
+        </div>
+        <div class="steps-extra" data-reveal><b>提示：</b>在线 GitHub Pages 版可完整体验本地功能；账号登录与云同步需要另行部署 <code>keke-auth</code> 后端。本地演示使用 Mock 短信，不会发送真实短信；详细步骤见 README。</div>
+      </div>
+    </section>
+
+    <!-- team -->
+    <section class="section" id="team">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">TEAM · AI · TESTS</span>
+          <h2>五个人，一只壳壳</h2>
+          <p>从需求、设计、开发到测试与交付，由 5 位同学协作完成；AI 助手参与过程，产品内的 AI 功能为本地规则引擎。</p>
+        </div>
+        <div class="process">
+          <div class="panel" data-reveal>
+            <h3>小组分工</h3>
+            <div class="roles">
+              <div class="role"><span class="ico">🧭</span><div><b>产品与项目统筹</b><span>需求定义 · 功能拆解 · 评审推进 · 上台汇报与验收</span></div></div>
+              <div class="role"><span class="ico">🎨</span><div><b>视觉与 IP 设计</b><span>粉色手账视觉 · 蛋壳小狗素材与动效 · 宣传页视觉</span></div></div>
+              <div class="role"><span class="ico">💻</span><div><b>前端核心开发</b><span>日历贴纸 · 拍照记餐 · 营养计算 · 趋势周报 · 设置</span></div></div>
+              <div class="role"><span class="ico">🧩</span><div><b>前端扩展开发</b><span>衣橱穿搭 · 食谱推荐 · 一周计划 · 蛋蛋互动与复盘</span></div></div>
+              <div class="role" style="grid-column:1/-1"><span class="ico">🔐</span><div><b>后端与云同步 / 测试交付</b><span>验证码登录注册 · 令牌与会话 · 多端合并与隐私隔离 · 自动化测试 · 部署文档与打包</span></div></div>
+            </div>
+            <p style="margin-top:14px;font-size:12px;color:var(--muted)">分工与每位成员的实际贡献详见项目 README；本页介绍不替代 README 中的成员表。</p>
+          </div>
+          <div class="panel" data-reveal>
+            <h3>测试与 AI 工具</h3>
+            <div class="stat-grid">
+              <div class="stat"><b>14 / 14</b><span>前端领域单元测试</span></div>
+              <div class="stat"><b>8 / 8</b><span>同步合并纯函数</span></div>
+              <div class="stat"><b>76 + 37</b><span>项前端检查点（含账号 / 同步）</span></div>
+              <div class="stat"><b>13 + 23</b><span>后端单元 + 端到端</span></div>
+            </div>
+            <ul class="ai-list">
+              <li><b>开发过程：</b>使用 DeepSeek AI 编程助手参与需求梳理、代码生成与重构、视觉与文案打磨、测试与文档整理；成员负责定规格、提供素材、运行验证与最终验收。</li>
+              <li><b>产品内「AI 识别 / AI 复盘」：</b>本地规则模板 + 事实与过敏校验，不调用外部多模态大模型；可替换为真实模型，数据结构与确认流程不变。</li>
+              <li><b>测试修复示例：</b>周报测试依赖固定日期导致周六失败，已改为合理区间断言；蛋壳小狗补层、脚部露出、帽子对齐、字体拥挤等问题在迭代中逐项修复。</li>
+            </ul>
+            <div class="doc-links" style="justify-content:flex-start;margin-top:14px">
+              <a class="btn btn-line btn-sm" href="README.md">项目 README</a>
+              <a class="btn btn-line btn-sm" href="daily/README.md">前端说明</a>
+              <a class="btn btn-line btn-sm" href="keke-auth/README.md">后端说明</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- final cta -->
+    <section class="cta-final">
+      <div class="wrap">
+        <div class="cta-box" data-reveal>
+          <img class="cta-pet" src="daily/assets/pet.png" alt="" width="236" height="290">
+          <h2>今天，也想好好吃饭吗？</h2>
+          <p>把第一张餐食贴纸贴到日历上，让壳壳陪你慢慢来。</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="daily/index.html">立即打开壳壳日记 <span class="arr">→</span></a>
+            <a class="btn btn-line" href="#features">再看看功能</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-inner">
+        <div class="foot-brand">
+          <img src="daily/assets/icon.svg" alt="" width="34" height="34">
+          <div><b style="font-family:var(--display);font-weight:400;-webkit-text-stroke:.45px currentColor">壳壳日记 · SHELL DIARY</b><br><span>一日一壳，慢慢记录。</span></div>
+        </div>
+        <nav class="foot-links" aria-label="页脚链接">
+          <a href="daily/index.html">产品体验</a>
+          <a href="README.md">项目说明</a>
+          <a href="docs/GitHub上传与提交指引.md">部署与提交指引</a>
+          <a href="#value">产品价值</a>
+          <a href="#team">团队与测试</a>
+        </nav>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 壳壳日记小组 · 课程作业作品</span>
+        <span>不构成医疗或营养处方建议 · 数据与照片只存在本机与你的账号里</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        items.forEach(function (el) { el.classList.add('in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+      items.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>

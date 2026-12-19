@@ -1,0 +1,14 @@
+{
+  "name": "壳壳日记",
+  "short_name": "壳壳日记",
+  "description": "把每一餐贴成手账，让数据有温度，让陪伴有分寸。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff3f8",
+  "theme_color": "#ffd9e6",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
