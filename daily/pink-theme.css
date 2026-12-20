@@ -6,14 +6,14 @@
 
 @font-face {
   font-family: "ShellRound";
-  src: local("YouYuan"), local("幼圆"), url("assets/fonts/SIMYOU.TTF") format("truetype");
+  src: local("YouYuan"), local("幼圆"), url("assets/fonts/shell-round.woff") format("woff");
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: "ShellDisplay";
-  src: local("STHUPO"), local("华文琥珀"), url("assets/fonts/STHUPO.TTF") format("truetype");
+  src: local("STHUPO"), local("华文琥珀"), url("assets/fonts/shell-display.woff") format("woff");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -783,4 +783,39 @@ input, select, textarea { line-height: 1.7; }
 @media (max-width: 340px) {
   .account-chip__name { display: none; }
   .account-chip { padding: 4px; }
+}
+
+/* 首次加载占位：脚本还在路上时先给一点可爱的反馈 */
+.boot-splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 62vh;
+  padding: 30px 16px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.boot-splash img {
+  width: 118px;
+  height: 118px;
+  object-fit: contain;
+  animation: boot-bob 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 8px 16px rgba(240, 140, 170, .25));
+}
+.boot-splash b {
+  font-family: var(--font-round);
+  font-size: 19px;
+  letter-spacing: .06em;
+  color: var(--ink);
+  -webkit-text-stroke: .5px currentColor;
+}
+.boot-splash span { font-size: 12px; letter-spacing: .03em; }
+@keyframes boot-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-splash img { animation: none; }
 }
